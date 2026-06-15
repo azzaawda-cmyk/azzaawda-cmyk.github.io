@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Java Flux Quest</title>
+    <link rel="icon" href='data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"%3E%3Crect width="64" height="64" rx="10" fill="%23080909"/%3E%3Cpath d="M9 11l46 6-8 38-34-5z" fill="%23d7ff39"/%3E%3Ctext x="18" y="40" font-family="Arial" font-size="18" font-weight="900" fill="%23080909"%3EJQ%3C/text%3E%3C/svg%3E' />
+    <link rel="preconnect" href="https://unpkg.com" />
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <canvas id="fluid-canvas" aria-hidden="true"></canvas>
+    <div class="grid-wash" aria-hidden="true"></div>
+
+    <main class="app-shell">
+      <aside class="level-rail" aria-label="Java 学习关卡">
+        <div class="brand-lockup">
+          <div class="brand-mark">JQ</div>
+          <div>
+            <p class="eyebrow">Java Flux Quest</p>
+            <h1>零基础闯关</h1>
+          </div>
+        </div>
+
+        <section class="progress-panel" aria-label="总进度">
+          <div class="progress-head">
+            <span>总进度</span>
+            <strong id="total-progress-label">0 / 6</strong>
+          </div>
+          <div class="progress-track">
+            <div id="total-progress-fill"></div>
+          </div>
+          <div class="rank-line">
+            <span id="rank-label">新手</span>
+            <span id="xp-label">0 XP</span>
+          </div>
+        </section>
+
+        <div class="level-list" id="level-list"></div>
+
+        <button class="tool-button" type="button" id="reset-progress">
+          <i data-lucide="rotate-ccw"></i>
+          重置学习进度
+        </button>
+      </aside>
+
+      <section class="lesson-stage" aria-label="当前关卡">
+        <div class="stage-top">
+          <div>
+            <p class="eyebrow" id="level-kicker">第 1 关</p>
+            <h2 id="level-title">变量：让数据有名字</h2>
+          </div>
+          <div class="next-step" id="next-step">下一步：运行示例</div>
+        </div>
+
+        <div class="step-strip" aria-label="通关步骤">
+          <div class="step-chip active" data-step="learn">
+            <i data-lucide="book-open"></i>
+            微课
+          </div>
+          <div class="step-chip" data-step="run">
+            <i data-lucide="play"></i>
+            运行
+          </div>
+          <div class="step-chip" data-step="quiz">
+            <i data-lucide="target"></i>
+            测验
+          </div>
+          <div class="step-chip" data-step="clear">
+            <i data-lucide="badge-check"></i>
+            通关
+          </div>
+        </div>
+
+        <article class="lesson-copy">
+          <p id="lesson-copy"></p>
+          <div class="rule-grid" id="rule-grid"></div>
+        </article>
+
+        <section class="code-zone" aria-label="Java 示例代码">
+          <div class="code-head">
+            <span>Mission.java</span>
+            <button class="primary-action" type="button" id="run-code">
+              <i data-lucide="play"></i>
+              运行示例
+            </button>
+          </div>
+          <pre class="code-window"><code id="code-snippet"></code></pre>
+          <div class="terminal-output">
+            <span>JVM 输出</span>
+            <pre id="terminal-text">等待运行...</pre>
+          </div>
+        </section>
+
+        <section class="quiz-zone" aria-label="知识点测验">
+          <div class="quiz-head">
+            <div>
+              <p class="eyebrow">Checkpoint</p>
+              <h3 id="quiz-title">掌握检查 1 / 3</h3>
+            </div>
+            <div class="mastery-badge" id="mastery-badge">掌握度 0%</div>
+          </div>
+          <p class="question-text" id="question-text"></p>
+          <div class="answer-grid" id="answer-grid"></div>
+          <div class="feedback" id="feedback" role="status"></div>
+        </section>
+
+        <div class="stage-actions">
+          <button class="secondary-action" type="button" id="retry-level">
+            <i data-lucide="refresh-cw"></i>
+            重练本关
+          </button>
+          <button class="primary-action locked" type="button" id="advance-level" disabled>
+            <i data-lucide="arrow-right"></i>
+            先完成测验
+          </button>
+        </div>
+      </section>
+
+      <aside class="mastery-panel" aria-label="掌握度面板">
+        <section class="fluid-status">
+          <div class="fluid-copy">
+            <p class="eyebrow">3D Fluid Core</p>
+            <h2>掌握度驱动流体核心</h2>
+            <p id="fluid-status-text">答对题目会提高核心亮度，答错会产生红色扰动。</p>
+          </div>
+          <div class="fluid-meter">
+            <span>当前关卡</span>
+            <strong id="level-mastery-label">0%</strong>
+          </div>
+        </section>
+
+        <section class="knowledge-panel">
+          <div class="panel-heading">
+            <span>知识点掌握</span>
+            <strong id="knowledge-count">0 / 18</strong>
+          </div>
+          <div id="knowledge-list" class="knowledge-list"></div>
+        </section>
+      </aside>
+    </main>
+
+    <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"></script>
+    <script type="module" src="./app.js"></script>
+  </body>
+</html>
