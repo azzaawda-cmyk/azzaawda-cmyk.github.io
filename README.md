@@ -10,7 +10,7 @@
 python -m http.server 5173
 ```
 
-然后访问 `http://localhost:5173/java-quest/`。
+然后访问 `http://localhost:5173/`。
 
 ## 内容
 
