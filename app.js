@@ -221,7 +221,9 @@ const state = {
   byLevel: saved.levels || {},
   quizIndex: 0,
   runDone: false,
-  lastAnswerCorrect: null
+  lastAnswerCorrect: null,
+  activeRule: 0,
+  notice: ""
 };
 
 for (const level of levels) {
@@ -250,12 +252,14 @@ const els = {
   masteryBadge: document.querySelector("#mastery-badge"),
   questionText: document.querySelector("#question-text"),
   answerGrid: document.querySelector("#answer-grid"),
+  quizDots: document.querySelector("#quiz-dots"),
   feedback: document.querySelector("#feedback"),
   advanceLevel: document.querySelector("#advance-level"),
   levelMasteryLabel: document.querySelector("#level-mastery-label"),
   knowledgeCount: document.querySelector("#knowledge-count"),
   knowledgeList: document.querySelector("#knowledge-list"),
-  fluidStatusText: document.querySelector("#fluid-status-text")
+  fluidStatusText: document.querySelector("#fluid-status-text"),
+  showHint: document.querySelector("#show-hint")
 };
 
 function levelProgress(level) {
@@ -308,6 +312,8 @@ function setCurrent(index) {
   state.quizIndex = nextUnsolvedIndex(levels[index]);
   state.runDone = false;
   state.lastAnswerCorrect = null;
+  state.activeRule = 0;
+  state.notice = "";
   els.terminalText.textContent = "等待运行...";
   render();
   pulseFluid(levels[index].color, 0.7);
@@ -363,7 +369,14 @@ function renderLesson() {
   els.lessonCopy.textContent = level.copy;
   els.codeSnippet.textContent = level.code;
   els.ruleGrid.innerHTML = level.rules
-    .map(([title, body]) => `<div class="rule-card"><strong>${title}</strong><span>${body}</span></div>`)
+    .map(
+      ([title, body], index) => `
+        <button class="rule-card${index === state.activeRule ? " active" : ""}" type="button" data-rule-index="${index}">
+          <strong>${title}</strong>
+          <span>${body}</span>
+        </button>
+      `
+    )
     .join("");
 
   els.quizTitle.textContent = `掌握检查 ${Math.min(progress.solved.size + 1, level.checks.length)} / ${level.checks.length}`;
@@ -371,15 +384,19 @@ function renderLesson() {
   els.levelMasteryLabel.textContent = `${progress.mastery}%`;
   els.questionText.textContent = progress.complete ? "本关 3 个检查点已全部通过。" : currentQuestion.question;
   els.feedback.className = "feedback";
-  els.feedback.textContent = progress.complete
-    ? "已通过本关。可以进入下一关，或重练本关巩固。"
-    : state.runDone
-      ? "选择一个答案。答对后会记录这个检查点的掌握。"
-      : "先运行示例，再完成检查题。";
+  els.feedback.textContent =
+    state.notice ||
+    (progress.complete
+      ? "已通过本关。可以进入下一关，或重练本关巩固。"
+      : state.runDone
+        ? "选择一个答案。答对后会记录这个检查点的掌握。"
+        : "先运行示例，再完成检查题。");
 
   renderAnswers(level, progress);
+  renderQuizDots(level, progress);
   renderStepState(progress);
   renderAdvance(progress);
+  bindRuleCards(level);
 }
 
 function renderAnswers(level, progress) {
@@ -395,6 +412,31 @@ function renderAnswers(level, progress) {
     button.disabled = !state.runDone;
     button.addEventListener("click", () => answerQuestion(index));
     els.answerGrid.appendChild(button);
+  });
+}
+
+function renderQuizDots(level, progress) {
+  els.quizDots.innerHTML = "";
+  level.checks.forEach((_, index) => {
+    const dot = document.createElement("span");
+    dot.className = "quiz-dot";
+    dot.textContent = index + 1;
+    if (index === state.quizIndex && !progress.complete) dot.classList.add("current");
+    if (progress.solved.has(index)) dot.classList.add("solved");
+    els.quizDots.appendChild(dot);
+  });
+}
+
+function bindRuleCards(level) {
+  document.querySelectorAll(".rule-card").forEach((card) => {
+    card.addEventListener("click", () => {
+      state.activeRule = Number(card.dataset.ruleIndex);
+      const [title, body] = level.rules[state.activeRule];
+      renderLesson();
+      els.feedback.className = "feedback";
+      els.feedback.textContent = `微课要点：${title}。${body}`;
+      pulseFluid(level.color, 0.42);
+    });
   });
 }
 
@@ -447,10 +489,12 @@ function answerQuestion(index) {
     }
     els.feedback.className = "feedback success";
     els.feedback.textContent = `答对：${check.explain}`;
+    state.notice = `已掌握第 ${state.quizIndex + 1} 个检查点：${check.explain}`;
     pulseFluid(level.color, 1.08);
 
     if (levelProgress(level).complete) {
       state.completed.add(level.id);
+      state.notice = `本关通过：${check.explain}`;
       els.fluidStatusText.textContent = "本关核心稳定，下一关已解锁。";
       save();
       render();
@@ -470,6 +514,7 @@ function answerQuestion(index) {
     if (!progress.firstTryMisses.includes(state.quizIndex)) progress.firstTryMisses.push(state.quizIndex);
     els.feedback.className = "feedback error";
     els.feedback.textContent = `暂未掌握：${check.explain} 重新读一遍代码后再选。`;
+    state.notice = `暂未掌握：${check.explain} 重新读一遍代码后再选。`;
     pulseFluid("#ff5a4d", 0.82);
     setTimeout(() => {
       render();
@@ -514,11 +559,83 @@ function render() {
 document.querySelector("#run-code").addEventListener("click", () => {
   const level = currentLevel();
   state.runDone = true;
+  state.notice = "示例已运行。现在可以答题，答对会记录掌握度。";
   els.terminalText.textContent = `javac Mission.java\njava Mission\n${level.output}`;
   els.fluidStatusText.textContent = "示例已运行。现在用测验确认是否真正掌握。";
   pulseFluid(level.color, 0.75);
   render();
 });
+
+document.querySelector("#copy-code").addEventListener("click", async () => {
+  const level = currentLevel();
+  try {
+    await navigator.clipboard.writeText(level.code);
+    els.feedback.className = "feedback success";
+    els.feedback.textContent = "代码已复制。你可以粘贴到本地 Java 环境里试运行。";
+  } catch {
+    els.feedback.className = "feedback";
+    els.feedback.textContent = "浏览器没有开放剪贴板权限，可以直接选中代码手动复制。";
+  }
+  pulseFluid(level.color, 0.38);
+});
+
+document.querySelector("#clear-output").addEventListener("click", () => {
+  state.runDone = false;
+  state.notice = "输出已清空。再次运行示例后才能继续答题。";
+  els.terminalText.textContent = "等待运行...";
+  render();
+  els.feedback.className = "feedback";
+  els.feedback.textContent = "输出已清空。再次运行示例后才能继续答题。";
+});
+
+els.showHint.addEventListener("click", () => {
+  const level = currentLevel();
+  const progress = levelProgress(level);
+  if (progress.complete) {
+    els.feedback.className = "feedback success";
+    els.feedback.textContent = "本关已通过。可以进入下一关，或重练巩固。";
+    return;
+  }
+  const [title, body] = level.rules[Math.min(state.activeRule, level.rules.length - 1)];
+  els.feedback.className = "feedback";
+  els.feedback.textContent = state.runDone
+    ? `提示：回看“${title}”。${body}`
+    : `先点“运行”看输出，再答题。微课提示：${body}`;
+  pulseFluid(level.color, 0.34);
+});
+
+document.querySelectorAll(".step-chip").forEach((button) => {
+  button.addEventListener("click", () => {
+    const step = button.dataset.step;
+    const progress = levelProgress(currentLevel());
+    if (step === "learn") {
+      scrollToSection(".lesson-copy");
+      els.feedback.className = "feedback";
+      els.feedback.textContent = "先读微课卡片。卡片可以点击，会显示对应要点。";
+    }
+    if (step === "run") {
+      document.querySelector("#run-code").click();
+      scrollToSection(".code-zone");
+    }
+    if (step === "quiz") {
+      scrollToSection(".quiz-zone");
+      if (!state.runDone && !progress.complete) {
+        els.feedback.className = "feedback";
+        els.feedback.textContent = "测验前必须先运行示例，这样能看到代码真实输出。";
+      }
+    }
+    if (step === "clear") {
+      scrollToSection(".stage-actions");
+      els.feedback.className = progress.complete ? "feedback success" : "feedback";
+      els.feedback.textContent = progress.complete ? "本关已达标，可以进入下一关。" : "还没有通关。需要先完成 3 个检查点。";
+    }
+  });
+});
+
+function scrollToSection(selector) {
+  const target = document.querySelector(selector);
+  if (target) target.scrollIntoView({ behavior: "smooth", block: "start" });
+}
 
 document.querySelector("#retry-level").addEventListener("click", () => {
   const level = currentLevel();
@@ -534,6 +651,7 @@ document.querySelector("#retry-level").addEventListener("click", () => {
   }
   state.quizIndex = 0;
   state.runDone = false;
+  state.notice = "";
   els.terminalText.textContent = "等待运行...";
   save();
   pulseFluid("#f7f9f1", 0.56);
@@ -557,6 +675,7 @@ document.querySelector("#reset-progress").addEventListener("click", () => {
   state.completed.clear();
   state.quizIndex = 0;
   state.runDone = false;
+  state.notice = "";
   for (const level of levels) {
     state.byLevel[level.id] = {
       correct: 0,

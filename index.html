@@ -54,22 +54,22 @@
         </div>
 
         <div class="step-strip" aria-label="通关步骤">
-          <div class="step-chip active" data-step="learn">
+          <button class="step-chip active" type="button" data-step="learn">
             <i data-lucide="book-open"></i>
             微课
-          </div>
-          <div class="step-chip" data-step="run">
+          </button>
+          <button class="step-chip" type="button" data-step="run">
             <i data-lucide="play"></i>
             运行
-          </div>
-          <div class="step-chip" data-step="quiz">
+          </button>
+          <button class="step-chip" type="button" data-step="quiz">
             <i data-lucide="target"></i>
             测验
-          </div>
-          <div class="step-chip" data-step="clear">
+          </button>
+          <button class="step-chip" type="button" data-step="clear">
             <i data-lucide="badge-check"></i>
             通关
-          </div>
+          </button>
         </div>
 
         <article class="lesson-copy">
@@ -80,10 +80,20 @@
         <section class="code-zone" aria-label="Java 示例代码">
           <div class="code-head">
             <span>Mission.java</span>
-            <button class="primary-action" type="button" id="run-code">
-              <i data-lucide="play"></i>
-              运行示例
-            </button>
+            <div class="code-actions">
+              <button class="secondary-action compact-action" type="button" id="copy-code">
+                <i data-lucide="copy"></i>
+                复制
+              </button>
+              <button class="secondary-action compact-action" type="button" id="clear-output">
+                <i data-lucide="eraser"></i>
+                清空
+              </button>
+              <button class="primary-action compact-action" type="button" id="run-code">
+                <i data-lucide="play"></i>
+                运行
+              </button>
+            </div>
           </div>
           <pre class="code-window"><code id="code-snippet"></code></pre>
           <div class="terminal-output">
@@ -100,8 +110,13 @@
             </div>
             <div class="mastery-badge" id="mastery-badge">掌握度 0%</div>
           </div>
+          <div class="quiz-dots" id="quiz-dots" aria-label="题目进度"></div>
           <p class="question-text" id="question-text"></p>
           <div class="answer-grid" id="answer-grid"></div>
+          <button class="hint-button" type="button" id="show-hint">
+            <i data-lucide="lightbulb"></i>
+            看提示
+          </button>
           <div class="feedback" id="feedback" role="status"></div>
         </section>
 

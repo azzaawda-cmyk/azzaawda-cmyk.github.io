@@ -38,6 +38,11 @@ button {
   font: inherit;
 }
 
+button:focus-visible {
+  outline: 2px solid var(--acid);
+  outline-offset: 2px;
+}
+
 #fluid-canvas {
   position: fixed;
   inset: 0;
@@ -74,6 +79,7 @@ button {
 .level-rail,
 .lesson-stage,
 .mastery-panel {
+  min-width: 0;
   border: 1px solid var(--line);
   border-radius: 8px;
   background: var(--panel);
@@ -204,6 +210,15 @@ h1 {
   text-align: left;
   background: rgba(255, 255, 255, 0.046);
   cursor: pointer;
+  transition:
+    transform 160ms ease,
+    border-color 160ms ease,
+    background 160ms ease;
+}
+
+.level-button:not(:disabled):hover {
+  transform: translateY(-1px);
+  border-color: rgba(215, 255, 57, 0.72);
 }
 
 .level-button:disabled {
@@ -255,7 +270,8 @@ h1 {
 .tool-button,
 .primary-action,
 .secondary-action,
-.answer-button {
+.answer-button,
+.hint-button {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -275,7 +291,8 @@ h1 {
 .tool-button:hover,
 .primary-action:hover,
 .secondary-action:hover,
-.answer-button:hover {
+.answer-button:hover,
+.hint-button:hover {
   transform: translateY(-1px);
   border-color: rgba(215, 255, 57, 0.72);
 }
@@ -283,7 +300,8 @@ h1 {
 .tool-button:disabled,
 .primary-action:disabled,
 .secondary-action:disabled,
-.answer-button:disabled {
+.answer-button:disabled,
+.hint-button:disabled {
   color: var(--muted);
   cursor: not-allowed;
   opacity: 0.58;
@@ -303,6 +321,11 @@ h1 {
 .primary-action {
   border-color: rgba(215, 255, 57, 0.74);
   background: rgba(215, 255, 57, 0.14);
+}
+
+.compact-action {
+  min-height: 38px;
+  padding: 0 12px;
 }
 
 .primary-action.locked {
@@ -366,6 +389,16 @@ h1 {
   background: rgba(255, 255, 255, 0.04);
   font-size: 13px;
   font-weight: 800;
+  cursor: pointer;
+  transition:
+    transform 160ms ease,
+    border-color 160ms ease,
+    background 160ms ease;
+}
+
+.step-chip:hover {
+  transform: translateY(-1px);
+  border-color: rgba(67, 240, 202, 0.7);
 }
 
 .step-chip.active {
@@ -399,11 +432,27 @@ h1 {
 }
 
 .rule-card {
+  display: block;
+  width: 100%;
   min-height: 92px;
   padding: 13px;
   border: 1px solid var(--line);
   border-radius: 8px;
+  color: inherit;
+  text-align: left;
   background: rgba(255, 255, 255, 0.048);
+  cursor: pointer;
+  transition:
+    transform 160ms ease,
+    border-color 160ms ease,
+    background 160ms ease;
+}
+
+.rule-card:hover,
+.rule-card.active {
+  transform: translateY(-1px);
+  border-color: rgba(215, 255, 57, 0.72);
+  background: rgba(215, 255, 57, 0.08);
 }
 
 .rule-card strong {
@@ -436,6 +485,13 @@ h1 {
   border-bottom: 1px solid var(--line);
 }
 
+.code-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
 .code-head span {
   color: var(--cyan);
   font-size: 13px;
@@ -443,6 +499,8 @@ h1 {
 }
 
 .code-window {
+  overflow: auto;
+  max-width: 100%;
   min-height: 144px;
   margin: 0;
   padding: 16px;
@@ -450,6 +508,7 @@ h1 {
   font-size: 15px;
   line-height: 1.55;
   white-space: pre-wrap;
+  overflow-wrap: anywhere;
 }
 
 .terminal-output {
@@ -461,6 +520,8 @@ h1 {
 }
 
 .terminal-output pre {
+  overflow: auto;
+  max-width: 100%;
   min-height: 42px;
   margin: 0;
   color: #eaffde;
@@ -469,6 +530,38 @@ h1 {
 
 .quiz-zone {
   padding-bottom: 12px;
+}
+
+.quiz-dots {
+  display: flex;
+  gap: 8px;
+  padding: 12px 12px 0;
+}
+
+.quiz-dot {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 28px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  color: var(--muted);
+  background: rgba(255, 255, 255, 0.045);
+  font-size: 12px;
+  font-weight: 900;
+}
+
+.quiz-dot.current {
+  color: #070807;
+  border-color: transparent;
+  background: linear-gradient(135deg, var(--acid), var(--cyan));
+}
+
+.quiz-dot.solved {
+  color: var(--acid);
+  border-color: rgba(215, 255, 57, 0.5);
+  background: rgba(215, 255, 57, 0.1);
 }
 
 .quiz-head h3 {
@@ -497,6 +590,15 @@ h1 {
   padding: 10px 12px;
   text-align: left;
   white-space: normal;
+}
+
+.hint-button {
+  margin: 2px 12px 10px;
+  min-height: 40px;
+  padding: 0 12px;
+  color: var(--amber);
+  border-color: rgba(255, 200, 74, 0.44);
+  background: rgba(255, 200, 74, 0.08);
 }
 
 .answer-button.correct {
@@ -600,9 +702,14 @@ h1 {
 }
 
 @media (max-width: 780px) {
+  #fluid-canvas {
+    opacity: 0.62;
+  }
+
   .app-shell {
     grid-template-columns: 1fr;
     padding: 10px;
+    gap: 10px;
   }
 
   .stage-top,
@@ -630,15 +737,103 @@ h1 {
   }
 
   .level-rail {
-    order: 1;
+    order: 2;
+    padding: 12px;
   }
 
   .lesson-stage {
-    order: 2;
+    order: 1;
+    padding: 12px;
   }
 
   .mastery-panel {
     order: 3;
+    padding: 12px;
+  }
+
+  .brand-lockup,
+  .progress-panel,
+  .tool-button {
+    display: none;
+  }
+
+  .level-list {
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(220px, 74vw);
+    width: 100%;
+    max-width: 100%;
+    gap: 10px;
+    overflow-x: auto;
+    overflow-y: hidden;
+    padding-bottom: 4px;
+    scroll-snap-type: x mandatory;
+  }
+
+  .level-button {
+    scroll-snap-align: start;
+  }
+
+  .step-strip {
+    position: sticky;
+    top: 0;
+    z-index: 3;
+    grid-template-columns: repeat(4, minmax(68px, 1fr));
+    padding: 6px 0;
+    background: rgba(8, 9, 8, 0.82);
+    backdrop-filter: blur(14px);
+  }
+
+  .step-chip {
+    min-height: 46px;
+    padding: 0 6px;
+  }
+
+  .code-actions {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+  }
+
+  .compact-action {
+    width: 100%;
+    padding: 0 8px;
+  }
+
+  .code-window {
+    max-height: 320px;
+    overflow: auto;
+    font-size: 13px;
+  }
+
+  .question-text {
+    font-size: 17px;
+  }
+}
+
+@media (max-width: 430px) {
+  .app-shell {
+    padding: 8px;
+  }
+
+  .stage-top h2 {
+    font-size: 25px;
+  }
+
+  .step-chip {
+    font-size: 12px;
+  }
+
+  .step-chip svg,
+  .primary-action svg,
+  .secondary-action svg,
+  .answer-button svg,
+  .hint-button svg {
+    width: 16px;
+    height: 16px;
+  }
+
+  .lesson-copy p {
+    font-size: 16px;
   }
 }
 
